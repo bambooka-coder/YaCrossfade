@@ -6,6 +6,9 @@ dist/
 .venv-ai/
 ai/models/
 ai/runtime/
+ai/separate_vocals.py
+installer/build-ai-installer.ps1
+installer/src/SetupAI.cs
 installer/assets/python-*.zip
 *.log
 .DS_Store

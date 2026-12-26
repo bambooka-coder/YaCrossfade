@@ -6,7 +6,7 @@
 
 Локальный веб-плеер и «банкетный комбайн» поверх вашего личного аккаунта **Яндекс Музыки** для диджеев, ведущих, баров, караоке-комнат и ивент-площадок.
 
-> *English summary:* **YaCrossfade** is a local dual-deck DJ & karaoke web player for Yandex Music featuring smooth crossfades, BPM/loudness matching, separate headphone CUE output, a second-screen audio-reactive visualizer with 5-line synced karaoke, QR guest song requests & track battles, a PIN-protected host phone remote, offline folder fallback, and an optional local CPU-friendly MDX-Net AI vocal remover.
+> *English summary:* **YaCrossfade** is a local dual-deck DJ & karaoke web player for Yandex Music featuring smooth crossfades, BPM/loudness matching, separate headphone CUE output, a second-screen audio-reactive visualizer with 5-line synced karaoke, real-time Web Audio vocal reduction, QR guest song requests & track battles, a PIN-protected host phone remote, offline folder fallback, and custom venue branding. An optional offline studio-quality **MDX-Net AI Karaoke** add-on is available for [Boosty subscribers](https://boosty.to/kras.veli).
 
 ---
 
@@ -20,7 +20,7 @@
 | **Интерактив гостей (QR)** | Мобильная страница заказа песен по Wi-Fi (`/guest.html`), живые реакции (`🔥/👏/❤️/🎉`), приветы с модерацией, 45-секундные баттлы за следующий трек, заказ караоке, фильтр `18+` и антиповтор вечера. |
 | **Пульт ведущего** | Мобильный пульт с PIN-защитой (`/host.html`): Talk-Over, Плей/Пауза, Следующий трек, звуки саундпада (`F1–F6`), баннеры и заглушка на экран. |
 | **Аварийная страховка (офлайн)** | Прямое подключение локальной папки на ПК (без копирования, с Range-стримингом) и авто-подхват при обрыве интернета. |
-| **Локальный ИИ-минус (MDX-Net)** | Опциональное студийное удаление вокала на вашем ПК (`UVR-MDX-NET-Inst_HQ_3.onnx`) — без подписок, без интернета и без облака. Оптимизирован под многопоточный CPU (ONNX Runtime). |
+| **Локальный ИИ-минус (MDX-Net)** | *Дополнение для подписчиков [Boosty](https://boosty.to/kras.veli):* студийное удаление вокала на вашем ПК (`UVR-MDX-NET-Inst_HQ_3.onnx`) — без интернета и без установки Python. В базовой версии доступен встроенный реальновременный караоке-минус (Web Audio). |
 | **ИИ-Диджей (GigaChat)** | Опциональная интеграция со Sber GigaChat (OAuth2 `GIGACHAT_API_PERS` включая `GigaChat-3-Ultra`, либо Bearer-ключ AI Studio) для подбора банкетных сетов и генерации тостов/баннеров. |
 | **Брендинг заведения** | Загрузка собственного логотипа, названия, подзаголовка и прощального баннера прямо в интерфейсе (`Студия → Банкет → Брендинг заведения`) — хранятся локально в `data/`. |
 
@@ -28,12 +28,15 @@
 
 ## Быстрая установка (Windows)
 
-Скачайте готовые установщики в разделе **[Releases](../../releases)**:
+### Бесплатная базовая версия (GitHub Releases)
 
-1. **`YaCrossfade-Setup.exe`** — основное приложение (встроенный Node.js, лёгкий установщик, личные настройки и токен хранятся в `data/` и сохраняются при обновлениях).
-2. **`YaCrossfade-AI-Karaoke-Setup.exe`** *(по желанию)* — автономный установщик локального ИИ-минуса **MDX-Net** (портативный Python 3.14, ONNX Runtime, FFmpeg и модель `UVR-MDX-NET-Inst_HQ_3.onnx`). Не требует интернета и предустановленного Python.
+Скачайте готовый установщик **`YaCrossfade-Setup.exe`** в разделе **[Releases](../../releases)** (встроенный Node.js, личные настройки и токен хранятся в `data/` и сохраняются при обновлениях).
 
-> Сначала установите `YaCrossfade-Setup.exe`, затем при необходимости студийного ИИ-караоке — `YaCrossfade-AI-Karaoke-Setup.exe`.
+### Модуль студийного ИИ-Караоке (MDX-Net) — для подписчиков Boosty
+
+Автономный установщик **`YaCrossfade-AI-Karaoke-Setup.exe`** (портативный Python 3.14, ONNX Runtime, FFmpeg и модель `UVR-MDX-NET-Inst_HQ_3.onnx` для студийного удаления голоса без интернета и без установки Python) доступен подписчикам уровня **«Pro-диджей + ИИ-Караоке (MDX-Net)»** и выше на **[Boosty](https://boosty.to/kras.veli)**.
+
+> Сначала установите `YaCrossfade-Setup.exe`, затем (при наличии модуля ИИ-Караоке) запустите `YaCrossfade-AI-Karaoke-Setup.exe` — он сам найдёт папку программы.
 
 ### Запуск из исходников
 
@@ -48,11 +51,13 @@ npm start
 
 ---
 
-## Поддержка проекта и настройка под заведение
+## Поддержка проекта, ИИ-Караоке и настройка под заведение
 
 Базовая версия **YaCrossfade** бесплатна и открыта на GitHub.
 
-Если вы хотите поддержать разработку, получить ранний доступ к новым сборкам или заказать **брендирование и помощь с настройкой под ваш клуб/площадку** (логотип, 2-й экран, наушники CUE, караоке и локальный ИИ-минус), вы можете сделать это через Boosty *(ссылка будет добавлена после активации страницы)*.
+Поддержать разработку, получить **автономный модуль студийного ИИ-Караоке (MDX-Net)** и ранний доступ к новым сборкам, либо заказать **брендирование и помощь с настройкой под ваш клуб/площадку** (логотип, 2-й экран, наушники CUE, караоке и пульт ведущего) можно на Boosty:
+
+**[https://boosty.to/kras.veli](https://boosty.to/kras.veli)**
 
 ---
 
