@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YaCrossfade — Заказать песню</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/assets/default-logo.png" />
+  <link rel="apple-touch-icon" href="/assets/default-logo.png" />
+  <meta name="theme-color" content="#120507" />
+  <style>
+    :root {
+      --bg: #120507;
+      --card: rgba(34, 12, 16, 0.9);
+      --border: rgba(255, 204, 88, 0.22);
+      --gold: #ffcc33;
+      --text: #faf5eb;
+      --muted: #c9b49a;
+      --green: #38d996;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(168, 52, 34, 0.45), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      padding: 16px 14px 40px;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .hero { text-align: center; padding: 6px 0 2px; }
+    .logo { width: 118px; height: auto; filter: drop-shadow(0 6px 20px rgba(255, 196, 60, 0.35)); }
+    .subtitle { font-size: 14px; color: var(--muted); margin-top: 6px; }
+    .auto-dj-pill {
+      display: none;
+      margin: 10px auto 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(56, 217, 150, 0.16);
+      border: 1px solid rgba(56, 217, 150, 0.45);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      max-width: fit-content;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(12px);
+    }
+    .card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .np-row { display: flex; align-items: center; gap: 12px; }
+    .np-cover {
+      width: 50px; height: 50px; border-radius: 10px;
+      object-fit: cover; background: rgba(255,255,255,0.06); flex-shrink: 0;
+    }
+    .np-title { font-weight: 700; font-size: 15px; }
+    .np-artist { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .guest-fields { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin-bottom: 10px; }
+    input[type="text"] {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--gold); }
+    .search-row { display: flex; gap: 8px; }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd859, #e6a825);
+      color: #1c0c08;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-gold:disabled { opacity: 0.55; cursor: wait; }
+    .results { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .track {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .track img { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: rgba(255,255,255,0.06); }
+    .t-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .t-artist { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .order-btn {
+      background: rgba(255, 204, 51, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .order-btn.done {
+      background: rgba(56, 217, 150, 0.18);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .track-btns { display: flex; gap: 6px; flex-wrap: nowrap; }
+    .karaoke-btn {
+      background: rgba(255, 204, 51, 0.09);
+      border: 1px solid rgba(255, 204, 51, 0.55);
+      color: #ffe28a;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .karaoke-btn.done {
+      background: rgba(56, 217, 150, 0.18);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .req-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13px;
+    }
+    .req-item:last-child { border-bottom: none; }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+      background: rgba(255, 204, 51, 0.15); color: var(--gold);
+    }
+    .badge.accepted { background: rgba(56, 217, 150, 0.18); color: var(--green); }
+    .badge.dismissed { background: rgba(255, 92, 114, 0.18); color: #ff9eb0; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(22, 10, 12, 0.96); border: 1px solid var(--gold);
+      color: var(--text); padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 50; display: none;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    }
+    .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 10px 0; }
+    .react-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    .react-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 0;
+      font-size: 22px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.12s;
+    }
+    .react-btn:active { transform: scale(1.18); background: rgba(255, 204, 51, 0.22); }
+    .battle-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 204, 88, 0.35);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      margin-top: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .battle-btn.voted { border-color: var(--green); }
+    .battle-fill {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      background: linear-gradient(90deg, rgba(255, 196, 46, 0.28), rgba(255, 107, 74, 0.24));
+      pointer-events: none;
+      transition: width 0.3s ease;
+    }
+    .battle-label, .battle-pct { position: relative; z-index: 1; font-size: 13.5px; font-weight: 700; }
+    .battle-pct { color: var(--gold); white-space: nowrap; }
+    textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      resize: none;
+    }
+    textarea:focus { border-color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <img id="guest-club-logo" src="/api/branding/logo" class="logo" alt="YaCrossfade" />
+      <div class="subtitle">Закажите любимую песню прямо с телефона 🎉</div>
+      <div id="auto-dj-pill" class="auto-dj-pill">🤖 Авто-диджей включён — песня сразу попадёт в очередь</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Сейчас играет</div>
+      <div class="np-row">
+        <img id="np-cover" class="np-cover" alt="" style="display:none;" />
+        <div>
+          <div id="np-title" class="np-title">Загрузка...</div>
+          <div id="np-artist" class="np-artist">YaCrossfade</div>
+        </div>
+      </div>
+      <div class="react-row">
+        <button class="react-btn" data-react="🔥" title="Огонь">🔥</button>
+        <button class="react-btn" data-react="👏" title="Аплодисменты">👏</button>
+        <button class="react-btn" data-react="❤️" title="Нравится">❤️</button>
+        <button class="react-btn" data-react="🎉" title="Праздник">🎉</button>
+      </div>
+    </div>
+
+    <div id="battle-card" class="card" style="display:none;">
+      <div class="card-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="battle-title">⚔ Баттл за следующий трек</span>
+        <span id="battle-timer" style="color:#fff;">45 с</span>
+      </div>
+      <div id="battle-options"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Отправить заявку диджею</div>
+      <div class="guest-fields">
+        <input id="guest-name" type="text" placeholder="Ваше имя" maxlength="40" />
+        <input id="guest-table" type="text" placeholder="Столик №" maxlength="16" />
+      </div>
+      <input id="guest-msg" type="text" placeholder="Комментарий / тост (необязательно)" maxlength="140" style="margin-bottom:10px;" />
+      <div class="search-row">
+        <input id="search-input" type="text" placeholder="Название песни или исполнитель..." />
+        <button id="search-btn" class="btn-gold">Найти</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px;color:var(--muted);cursor:pointer;">
+        <input id="karaoke-filter" type="checkbox" />
+        <span>🎤 Показать только песни с текстом для караоке</span>
+      </label>
+      <div id="results" class="results"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">💌 Поздравление / тост на экран</div>
+      <textarea id="greet-input" rows="2" maxlength="180" placeholder="Напишите поздравление (появится на большом экране после проверки)..."></textarea>
+      <button id="greet-send" class="btn-gold" style="width:100%;margin-top:8px;">Отправить на экран</button>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Последние заявки зала</div>
+      <div id="recent-list"><div class="empty">Пока заявок нет — будьте первым!</div></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const nameEl = document.getElementById('guest-name');
+    const tableEl = document.getElementById('guest-table');
+    const msgEl = document.getElementById('guest-msg');
+    const searchEl = document.getElementById('search-input');
+    const searchBtn = document.getElementById('search-btn');
+    const resultsEl = document.getElementById('results');
+    const recentEl = document.getElementById('recent-list');
+    const toastEl = document.getElementById('toast');
+    const battleCard = document.getElementById('battle-card');
+    const battleOptionsEl = document.getElementById('battle-options');
+    const battleTimerEl = document.getElementById('battle-timer');
+    const battleTitleEl = document.getElementById('battle-title');
+
+    let voterId = localStorage.getItem('kz_voter_id');
+    if (!voterId) {
+      voterId = 'v-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+      localStorage.setItem('kz_voter_id', voterId);
+    }
+    let votedBattleId = localStorage.getItem('kz_voted_battle') || '';
+
+    function renderBattle(battle) {
+      if (!battle || !battle.options || !battle.options.length || battle.remainingSec <= 0) {
+        battleCard.style.display = 'none';
+        return;
+      }
+      battleCard.style.display = 'block';
+      battleTitleEl.textContent = '⚔ ' + (battle.title || 'Баттл за следующий трек');
+      battleTimerEl.textContent = `${battle.remainingSec} с`;
+      const hasVoted = votedBattleId === battle.id;
+      battleOptionsEl.innerHTML = battle.options.map((o) => `
+        <button class="battle-btn ${hasVoted ? 'voted' : ''}" data-opt="${esc(o.id)}" data-bid="${esc(battle.id)}" ${hasVoted ? 'disabled' : ''}>
+          <span class="battle-fill" style="width:${o.pct || 0}%"></span>
+          <span class="battle-label">${esc(o.title)} <span style="opacity:0.7;font-weight:500;">— ${esc(o.artist || '')}</span></span>
+          <span class="battle-pct">${o.pct || 0}%</span>
+        </button>
+      `).join('');
+      if (!hasVoted) {
+        battleOptionsEl.querySelectorAll('.battle-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            try {
+              const r = await fetch('/api/guest/battle/vote', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ battleId: btn.dataset.bid, optionId: btn.dataset.opt, voterId }),
+              });
+              const d = await r.json().catch(() => ({}));
+              if (r.ok || r.status === 409) {
+                votedBattleId = btn.dataset.bid;
+                localStorage.setItem('kz_voted_battle', votedBattleId);
+                showToast(r.ok ? 'Голос учтён! 🎉' : (d.error || 'Уже голосовали'));
+                if (d.battle) renderBattle(d.battle);
+              } else {
+                showToast(d.error || 'Ошибка голосования');
+              }
+            } catch {
+              showToast('Ошибка связи');
+            }
+          });
+        });
+      }
+    }
+
+    nameEl.value = localStorage.getItem('kz_guest_name') || '';
+    tableEl.value = localStorage.getItem('kz_guest_table') || '';
+    nameEl.addEventListener('change', () => localStorage.setItem('kz_guest_name', nameEl.value.trim()));
+    tableEl.addEventListener('change', () => localStorage.setItem('kz_guest_table', tableEl.value.trim()));
+
+    let toastTimer = null;
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2800);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function refreshInfo() {
+      try {
+        const res = await fetch('/api/guest/info');
+        const data = await res.json();
+        const brandLabel = data.clubSubtitle ? `${data.clubSubtitle} «${data.clubName}»` : (data.clubName || 'YaCrossfade');
+        if (data.clubName) {
+          document.title = `${data.clubName} — Заказать песню`;
+          const logoEl = document.getElementById('guest-club-logo');
+          if (logoEl) {
+            logoEl.alt = data.clubName;
+            if (data.logoUrl && logoEl.dataset.logoUrl !== data.logoUrl) {
+              logoEl.dataset.logoUrl = data.logoUrl;
+              logoEl.src = data.logoUrl;
+            }
+          }
+        }
+        const autoDjPill = document.getElementById('auto-dj-pill');
+        if (autoDjPill) autoDjPill.style.display = data.autoDj ? 'inline-block' : 'none';
+        renderBattle(data.activeBattle);
+        const np = data.nowPlaying;
+        const npCover = document.getElementById('np-cover');
+        if (np && np.title) {
+          document.getElementById('np-title').textContent = np.title;
+          document.getElementById('np-artist').textContent = np.artist || '';
+          if (np.coverUri) {
+            npCover.src = np.coverUri.startsWith('data:') ? np.coverUri : `/api/cover?url=${encodeURIComponent(np.coverUri)}`;
+            npCover.style.display = 'block';
+          } else {
+            npCover.style.display = 'none';
+          }
+        } else {
+          document.getElementById('np-title').textContent = 'Диджей готовит следующий трек';
+          document.getElementById('np-artist').textContent = brandLabel;
+          npCover.style.display = 'none';
+        }
+
+        const list = data.recentRequests || [];
+        if (!list.length) {
+          recentEl.innerHTML = '<div class="empty">Пока заявок нет — будьте первым!</div>';
+        } else {
+          const statusLabel = { pending: 'Ожидает', accepted: 'В очереди ✓', played: 'Играла ♪', dismissed: 'Отклонена' };
+          recentEl.innerHTML = list.map((r) => `
+            <div class="req-item">
+              <div style="min-width:0;">
+                <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.karaoke ? '🎤 ' : ''}${esc(r.title)}</div>
+                <div style="font-size:11.5px;color:#c9b49a;">${esc(r.artist)} · ${esc(r.guestName)}${r.tableNumber ? ` (стол ${esc(r.tableNumber)})` : ''}</div>
+              </div>
+              <span class="badge ${esc(r.status)}">${statusLabel[r.status] || r.status}</span>
+            </div>
+          `).join('');
+        }
+      } catch {}
+    }
+
+    let lastTracks = [];
+    async function doSearch() {
+      const q = searchEl.value.trim();
+      if (!q) return;
+      searchBtn.disabled = true;
+      resultsEl.innerHTML = '<div class="empty">Поиск...</div>';
+      try {
+        const karaokeOnly = Boolean(document.getElementById('karaoke-filter')?.checked);
+        const res = await fetch(`/api/guest/search?q=${encodeURIComponent(q)}${karaokeOnly ? '&karaoke=1' : ''}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Ошибка поиска');
+        lastTracks = data.tracks || [];
+        if (!lastTracks.length) {
+          resultsEl.innerHTML = `<div class="empty">${karaokeOnly ? 'Нет песен с текстом по этому запросу.' : 'Ничего не найдено. Попробуйте другой запрос.'}</div>`;
+          return;
+        }
+        resultsEl.innerHTML = lastTracks.map((t, i) => {
+          const cover = t.coverUri ? `/api/cover?url=${encodeURIComponent(t.coverUri)}` : '';
+          const artist = (t.artists || []).map((a) => a.name).join(', ');
+          const micBadge = t.hasSyncLyrics || t.hasLyrics ? ' 🎤' : '';
+          return `
+            <div class="track">
+              <img src="${esc(cover)}" alt="" loading="lazy" />
+              <div style="min-width:0;">
+                <div class="t-title">${esc(t.title)}${micBadge}</div>
+                <div class="t-artist">${esc(artist)}</div>
+              </div>
+              <div class="track-btns">
+                <button class="order-btn" data-idx="${i}" data-karaoke="0">Заказать</button>
+                <button class="karaoke-btn" data-idx="${i}" data-karaoke="1" title="Заказать как караоке (текст на экран + минус)">🎤</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        resultsEl.querySelectorAll('.order-btn, .karaoke-btn').forEach((btn) => {
+          btn.addEventListener('click', () => sendRequest(lastTracks[Number(btn.dataset.idx)], btn, btn.dataset.karaoke === '1'));
+        });
+      } catch (err) {
+        resultsEl.innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+      } finally {
+        searchBtn.disabled = false;
+      }
+    }
+
+    async function sendRequest(track, btn, isKaraoke = false) {
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/guest/requests', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            track,
+            karaoke: Boolean(isKaraoke),
+            guestName: nameEl.value.trim() || 'Гость',
+            tableNumber: tableEl.value.trim(),
+            message: msgEl.value.trim(),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Не удалось отправить заявку');
+        btn.classList.add('done');
+        btn.textContent = isKaraoke ? '🎤 ✓' : 'Отправлено ✓';
+        msgEl.value = '';
+        showToast(isKaraoke ? '🎤 Караоке-заявка отправлена диджею!' : 'Заявка отправлена диджею!');
+        refreshInfo();
+      } catch (err) {
+        btn.disabled = false;
+        showToast(err.message);
+      }
+    }
+
+    searchBtn.addEventListener('click', doSearch);
+    searchEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+    document.getElementById('karaoke-filter')?.addEventListener('change', () => {
+      if (searchEl.value.trim()) doSearch();
+    });
+
+    document.querySelectorAll('[data-react]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          const r = await fetch('/api/guest/react', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ emoji: btn.dataset.react }),
+          });
+          if (r.ok) showToast(`${btn.dataset.react} улетело на экран!`);
+        } catch {}
+      });
+    });
+
+    document.getElementById('greet-send').addEventListener('click', async () => {
+      const inp = document.getElementById('greet-input');
+      const text = inp.value.trim();
+      if (!text) return showToast('Напишите текст поздравления');
+      try {
+        const r = await fetch('/api/guest/greetings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text,
+            guestName: nameEl.value.trim() || 'Гость',
+            tableNumber: tableEl.value.trim(),
+          }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return showToast(d.error || 'Не удалось отправить');
+        inp.value = '';
+        showToast('💌 Отправлено! Появится на экране после проверки.');
+      } catch {
+        showToast('Ошибка связи');
+      }
+    });
+
+    refreshInfo();
+    setInterval(refreshInfo, 3000);
+  </script>
+</body>
+</html>

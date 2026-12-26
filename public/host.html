@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>YaCrossfade — Пульт ведущего</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/assets/default-logo.png" />
+  <link rel="apple-touch-icon" href="/assets/default-logo.png" />
+  <meta name="theme-color" content="#100507" />
+  <style>
+    :root {
+      --bg: #100507;
+      --card: rgba(32, 12, 16, 0.94);
+      --border: rgba(255, 204, 88, 0.24);
+      --gold: #ffcc33;
+      --red: #e04848;
+      --green: #38d996;
+      --text: #faf5eb;
+      --muted: #c9b49a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(168, 52, 34, 0.42), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      padding: 16px 14px 36px;
+    }
+    .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .hero { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo { width: 52px; height: auto; }
+    .brand-title { font-size: 17px; font-weight: 800; color: var(--gold); }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .card-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus { border-color: var(--gold); }
+    .btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd859, #e6a825);
+      color: #1c0c08;
+      border: none;
+    }
+    .btn-talkover {
+      width: 100%;
+      padding: 18px 14px;
+      font-size: 18px;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 204, 51, 0.45);
+      background: rgba(255, 204, 51, 0.12);
+      color: #ffe28a;
+    }
+    .btn-talkover.active {
+      background: linear-gradient(135deg, #e04848, #b22424);
+      border-color: #ff9c9c;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(224, 72, 72, 0.45);
+    }
+    .transport-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    .pad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .pad-btn {
+      padding: 16px 10px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 204, 88, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .pad-btn:active { background: rgba(255, 204, 51, 0.25); transform: scale(0.95); }
+    .pad-icon { font-size: 26px; }
+    .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pill {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .np-title { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .np-artist { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .hidden { display: none !important; }
+    .err { color: #ff9eb0; font-size: 13px; margin-top: 8px; }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(18, 10, 12, 0.96); border: 1px solid var(--gold);
+      color: var(--text); padding: 9px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; display: none; z-index: 50;
+    }
+    .row { display: flex; gap: 8px; }
+    .btn.active { border-color: var(--gold); background: rgba(255, 204, 51, 0.2); color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="brand">
+        <img id="host-club-logo" src="/api/branding/logo" class="logo" alt="YaCrossfade" />
+        <div>
+          <div class="brand-title">Пульт ведущего</div>
+          <div id="host-brand-sub" class="brand-sub">YaCrossfade</div>
+        </div>
+      </div>
+      <button id="btn-logout" class="pill hidden">Выйти</button>
+    </div>
+
+    <!-- PIN Auth Screen -->
+    <div id="pin-card" class="card">
+      <div class="card-label">Вход по PIN-коду</div>
+      <div class="row">
+        <input id="pin-input" type="password" inputmode="numeric" placeholder="Введите PIN (по умолч. 2026)" maxlength="12" />
+        <button id="pin-submit" class="btn btn-gold">Войти</button>
+      </div>
+      <div id="pin-error" class="err hidden"></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px;">PIN-код задаётся на компьютере диджея во вкладке «Студия → Банкет».</div>
+    </div>
+
+    <!-- Remote Control Panel -->
+    <div id="remote-panel" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <div class="card-label">Сейчас в зале</div>
+        <div id="np-title" class="np-title">Ожидание трека...</div>
+        <div id="np-artist" class="np-artist">YaCrossfade</div>
+      </div>
+
+      <div class="card">
+        <button id="btn-talkover" class="btn btn-talkover">🎤 Talk-Over (приглушить зал)</button>
+        <div class="transport-grid">
+          <button id="btn-playpause" class="btn">⏯ Пауза</button>
+          <button id="btn-next" class="btn btn-gold">⏭ Далее</button>
+          <button id="btn-standby" class="btn">⏸ Лого</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Саундпад</div>
+        <div class="pad-grid">
+          <button class="pad-btn" data-pad="fanfare"><span class="pad-icon">🎺</span><span>Фанфары</span></button>
+          <button class="pad-btn" data-pad="drumroll"><span class="pad-icon">🥁</span><span>Дробь</span></button>
+          <button class="pad-btn" data-pad="applause"><span class="pad-icon">👏</span><span>Аплодисменты</span></button>
+          <button class="pad-btn" data-pad="airhorn"><span class="pad-icon">📯</span><span>Airhorn</span></button>
+          <button class="pad-btn" data-pad="scratch"><span class="pad-icon">💿</span><span>Скретч</span></button>
+          <button class="pad-btn" data-pad="countdown"><span class="pad-icon">⏳</span><span>3-2-1</span></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Текст на 2-й экран</div>
+        <div class="row">
+          <input id="banner-input" type="text" placeholder="Тост или имя именинника..." maxlength="100" />
+          <button id="banner-send" class="btn btn-gold">Показать</button>
+        </div>
+        <div class="quick-row">
+          <button class="pill q-banner" data-text="Горько! 🥂">Горько!</button>
+          <button class="pill q-banner" data-text="С Днём Рождения! 🎂">С ДР!</button>
+          <button class="pill q-banner" data-text="Танцпол открыт! 🔥">Танцпол!</button>
+          <button class="pill q-banner" data-text="С Новым Годом! 🎉">С Новым Годом!</button>
+          <button class="pill" id="banner-hide">Скрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PIN_KEY = 'kz_host_pin';
+    let currentPin = localStorage.getItem(PIN_KEY) || '';
+    let pollTimer = null;
+
+    const pinCard = document.getElementById('pin-card');
+    const pinInput = document.getElementById('pin-input');
+    const pinError = document.getElementById('pin-error');
+    const remotePanel = document.getElementById('remote-panel');
+    const btnLogout = document.getElementById('btn-logout');
+    const btnTalkover = document.getElementById('btn-talkover');
+    const btnPlayPause = document.getElementById('btn-playpause');
+    const btnStandby = document.getElementById('btn-standby');
+    const toastEl = document.getElementById('toast');
+
+    let toastT = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.display = 'block';
+      clearTimeout(toastT);
+      toastT = setTimeout(() => { toastEl.style.display = 'none'; }, 1800);
+    }
+
+    async function tryAuth(pin) {
+      pinError.classList.add('hidden');
+      const res = await fetch('/api/host/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        pinError.textContent = data.error || 'Неверный PIN-код';
+        pinError.classList.remove('hidden');
+        return false;
+      }
+      currentPin = pin;
+      localStorage.setItem(PIN_KEY, pin);
+      pinCard.classList.add('hidden');
+      remotePanel.classList.remove('hidden');
+      btnLogout.classList.remove('hidden');
+      pollStatus();
+      clearInterval(pollTimer);
+      pollTimer = setInterval(pollStatus, 2000);
+      return true;
+    }
+
+    async function pollStatus() {
+      if (!currentPin) return;
+      try {
+        const res = await fetch(`/api/host/status?pin=${encodeURIComponent(currentPin)}`);
+        if (res.status === 401) { logout(); return; }
+        const data = await res.json();
+        document.getElementById('np-title').textContent = data.nowPlaying?.title || 'Ожидание трека...';
+        document.getElementById('np-artist').textContent = data.nowPlaying?.artist || 'YaCrossfade';
+        btnTalkover.classList.toggle('active', Boolean(data.talkover));
+        btnTalkover.textContent = data.talkover ? '🎤 Talk-Over: ВКЛ (зал тише)' : '🎤 Talk-Over (приглушить зал)';
+        btnPlayPause.textContent = data.playing ? '⏸ Пауза' : '▶ Плей';
+        btnStandby.classList.toggle('active', Boolean(data.standby));
+      } catch {}
+    }
+
+    async function sendCmd(type, payload = {}) {
+      try {
+        const res = await fetch('/api/host/command', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pin: currentPin, type, payload }),
+        });
+        if (res.status === 401) { logout(); return; }
+        if (!res.ok) {
+          const d = await res.json().catch(() => ({}));
+          showToast(d.error || 'Ошибка команды');
+          return;
+        }
+        setTimeout(pollStatus, 350);
+      } catch {
+        showToast('Нет связи с ПК диджея');
+      }
+    }
+
+    function logout() {
+      currentPin = '';
+      localStorage.removeItem(PIN_KEY);
+      clearInterval(pollTimer);
+      remotePanel.classList.add('hidden');
+      btnLogout.classList.add('hidden');
+      pinCard.classList.remove('hidden');
+    }
+
+    document.getElementById('pin-submit').addEventListener('click', () => tryAuth(pinInput.value.trim()));
+    pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryAuth(pinInput.value.trim()); });
+    btnLogout.addEventListener('click', logout);
+
+    btnTalkover.addEventListener('click', () => { sendCmd('talkover'); showToast('Talk-Over переключён'); });
+    document.getElementById('btn-next').addEventListener('click', () => { sendCmd('next'); showToast('Следующий трек →'); });
+    btnPlayPause.addEventListener('click', () => { sendCmd('playpause'); showToast('Плей / Пауза'); });
+    btnStandby.addEventListener('click', () => { sendCmd('standby'); showToast('Заглушка переключена'); });
+
+    document.querySelectorAll('[data-pad]').forEach((b) => {
+      b.addEventListener('click', () => {
+        sendCmd('soundpad', { padId: b.dataset.pad });
+        showToast(`▶ ${b.textContent.trim()}`);
+      });
+    });
+
+    document.getElementById('banner-send').addEventListener('click', () => {
+      const inp = document.getElementById('banner-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      sendCmd('banner', { text: txt });
+      inp.value = '';
+      showToast('Отправлено на экран!');
+    });
+    document.querySelectorAll('.q-banner').forEach((b) => {
+      b.addEventListener('click', () => {
+        sendCmd('banner', { text: b.dataset.text });
+        showToast(`На экране: ${b.dataset.text}`);
+      });
+    });
+    document.getElementById('banner-hide').addEventListener('click', () => {
+      sendCmd('hide-banner');
+      showToast('Баннер скрыт');
+    });
+
+    fetch('/api/branding').then((r) => r.json()).then((b) => {
+      if (!b?.clubName) return;
+      document.title = `${b.clubName} — Пульт ведущего`;
+      const sub = document.getElementById('host-brand-sub');
+      if (sub) sub.textContent = b.clubName;
+      const logo = document.getElementById('host-club-logo');
+      if (logo) {
+        logo.alt = b.clubName;
+        if (b.logoUrl) logo.src = b.logoUrl;
+      }
+    }).catch(() => {});
+
+    if (currentPin) tryAuth(currentPin);
+  </script>
+</body>
+</html>

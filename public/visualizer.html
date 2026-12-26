@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YaCrossfade Stage — Визуализация для второго экрана</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/assets/default-logo.png" />
+  <link rel="apple-touch-icon" href="/assets/default-logo.png" />
+  <meta name="theme-color" content="#080406" />
+  <link rel="stylesheet" href="/css/visualizer.css" />
+</head>
+<body>
+  <canvas id="stage-canvas"></canvas>
+
+  <!-- Subtle Waiting Status -->
+  <div id="stage-status" class="stage-status">
+    <span class="status-dot"></span>
+    <span>Ожидание музыки из основного окна YaCrossfade...</span>
+  </div>
+
+  <!-- Toast / Event Banner -->
+  <div id="stage-banner" class="stage-banner hidden"></div>
+
+  <!-- New Year Countdown Overlay -->
+  <div id="stage-countdown" class="stage-countdown hidden">
+    <div id="stage-countdown-label" class="countdown-label">До Нового Года</div>
+    <div id="stage-countdown-time" class="countdown-time">00:00:00</div>
+  </div>
+
+  <!-- Synced 5-Line Karaoke Teleprompter -->
+  <div id="stage-lyrics" class="stage-lyrics hidden">
+    <div id="lyric-prev" class="lyric-prev"></div>
+    <div id="lyric-current" class="lyric-current"></div>
+    <div id="lyric-next1" class="lyric-next1"></div>
+    <div id="lyric-next2" class="lyric-next2"></div>
+    <div id="lyric-next3" class="lyric-next3"></div>
+  </div>
+
+  <!-- Guest QR Ordering Card -->
+  <div id="stage-qr" class="stage-qr hidden">
+    <img id="stage-qr-img" src="/api/guest/qr" alt="QR заказа песен" />
+    <div class="stage-qr-text">Закажи песню</div>
+    <div id="stage-qr-sub" class="stage-qr-sub">YaCrossfade</div>
+  </div>
+
+  <!-- Now Playing Glass Overlay -->
+  <div id="stage-np" class="stage-np hidden">
+    <div class="stage-cover-wrap">
+      <img id="stage-cover" class="stage-cover hidden" alt="" />
+      <div id="stage-cover-ph" class="stage-cover-ph">♪</div>
+    </div>
+    <div class="stage-meta">
+      <div class="stage-title-row">
+        <span id="stage-title" class="stage-title">YaCrossfade Stage</span>
+        <span id="stage-bpm" class="stage-pill bpm hidden">120 BPM</span>
+        <span id="stage-fx-badge" class="stage-pill fx hidden">FX</span>
+      </div>
+      <div id="stage-artist" class="stage-artist">Откройте трек в плеере</div>
+    </div>
+  </div>
+
+  <!-- Live Reactions Layer -->
+  <div id="stage-reactions" class="stage-reactions"></div>
+
+  <!-- Live Track Battle Voting Overlay -->
+  <div id="stage-battle" class="stage-battle hidden"></div>
+
+  <!-- Moderated Guest Greeting Card -->
+  <div id="stage-greeting" class="stage-greeting hidden"></div>
+
+  <!-- Fullscreen Club Logo Curtain (Standby) -->
+  <div id="stage-standby" class="stage-standby hidden">
+    <img id="stage-standby-logo" src="/api/branding/logo" class="standby-logo" alt="Logo" />
+    <div id="stage-standby-sub" class="standby-sub">ПАУЗА</div>
+  </div>
+
+  <!-- Auto-Hiding Control HUD -->
+  <div id="stage-hud" class="stage-hud">
+    <div class="hud-group" id="scene-pills">
+      <button class="hud-btn active" data-scene="pulsar" title="Клавиша 1">Пульсар</button>
+      <button class="hud-btn" data-scene="synthwave" title="Клавиша 2">Кибер-волны</button>
+      <button class="hud-btn" data-scene="cosmos" title="Клавиша 3">Космос</button>
+      <button class="hud-btn" data-scene="club" title="Клавиша 4">Клуб</button>
+      <button class="hud-btn" data-scene="kaleidoscope" title="Клавиша 5">Калейдоскоп</button>
+      <button class="hud-btn" id="hud-scene-club-btn" data-scene="club-brand" title="Клавиша 6">Бренд зала</button>
+      <button class="hud-btn" data-scene="newyear" title="Клавиша 7">Новый Год</button>
+    </div>
+
+    <div class="hud-group">
+      <button class="hud-btn" id="btn-palette" title="Сменить цветовую палитру (C)">Палитра: Неон</button>
+      <button class="hud-btn" id="btn-autocycle" title="Автоматическая смена сцен (A)">Авто-смена</button>
+      <button class="hud-btn active" id="btn-overlay" title="Показать/скрыть карточку трека (T)">Титры</button>
+      <button class="hud-btn active" id="btn-karaoke" title="Показать/скрыть караоке-тексты (K)">Караоке</button>
+      <button class="hud-btn" id="btn-qr" title="Показать/скрыть QR-код заказа песен (Q)">QR</button>
+      <button class="hud-btn accent" id="btn-fullscreen" title="На весь экран (F или двойной клик)">Во весь экран</button>
+    </div>
+  </div>
+
+  <div id="stage-hint" class="stage-hint">
+    1–7 сцены · C палитра · A авто · K караоке · Q QR · F экран · Space пауза · N далее
+  </div>
+
+  <script type="module" src="/js/stageVisualizer.js"></script>
+</body>
+</html>

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YaCrossfade — Плеер Яндекс Музыки с DJ-пультом</title>
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/assets/default-logo.png" />
+  <link rel="apple-touch-icon" href="/assets/default-logo.png" />
+  <meta name="theme-color" content="#120507" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <path d="M4 20C9 20 11 8 16 8C20 8 22 14 24 14" stroke="#ff6b4a" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M4 8C9 8 11 20 16 20C20 20 22 14 24 14" stroke="#2de2e6" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">YaCrossfade</div>
+          <div class="brand-sub">Яндекс Музыка · DJ</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="wave">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12c1.2-3 2.8-3 4 0s2.8 3 4 0"/></svg>
+          <span>Моя волна</span>
+        </button>
+        <button class="nav-btn" data-view="set">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h10"/><path d="M18 13v8M14 17h8"/></svg>
+          <span>Мой сет</span>
+          <span id="nav-set-count" class="nav-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="requests">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 19h2v2h-2zM14 20h3"/></svg>
+          <span>Заявки гостей</span>
+          <span id="nav-requests-count" class="nav-count req-count hidden">0</span>
+        </button>
+        <button class="nav-btn" data-view="ai">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+          <span>ИИ-Диджей</span>
+        </button>
+        <button class="nav-btn" data-view="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>Поиск</span>
+        </button>
+        <button class="nav-btn" data-view="likes">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9.2-8.4C1.2 8.6 3.1 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5c3.7 0 5.6 3.6 4 6.6C19 15.6 12 20 12 20Z"/></svg>
+          <span>Мне нравится</span>
+        </button>
+        <button class="nav-btn" data-view="playlists">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h12M4 12h12M4 18h8"/><circle cx="18" cy="17" r="3"/><path d="M21 17V9l-3 1"/></svg>
+          <span>Плейлисты</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="account-card" class="account-card">
+          <div class="account-info">
+            <div id="account-name" class="account-name">Гость (Демо)</div>
+            <div id="account-badge" class="account-badge">Без входа</div>
+          </div>
+          <button id="auth-action-btn" class="btn-ghost-sm">Войти</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-view">
+      <header class="topbar">
+        <div id="view-title" class="topbar-title">Моя волна</div>
+        <div class="topbar-actions">
+          <span id="mode-pill" class="mode-pill hidden">Демо-режим</span>
+          <button id="toggle-queue-btn" class="btn-ghost-sm active" title="Показать или скрыть панель очереди справа">Очередь</button>
+          <button id="toggle-show-btn" class="btn-ghost-sm" title="Управление вторым экраном: баннеры, отсчёт, караоке, QR">Шоу</button>
+          <button id="open-visualizer-btn" class="btn-ghost-sm" title="Открыть полноэкранную визуализацию для второго монитора">Второй экран</button>
+          <button id="btn-lock-mode" class="btn-ghost-sm" title="Заблокировать экран от случайных нажатий">🔒</button>
+          <button id="toggle-studio-btn" class="btn-ghost-sm">Студия</button>
+        </div>
+      </header>
+
+      <!-- Floating Stage Director Popover ("Шоу") -->
+      <div id="show-popover" class="show-popover hidden">
+        <div class="show-head">
+          <span>Управление экраном (Шоу)</span>
+          <button id="close-show-btn" class="icon-btn" title="Закрыть">✕</button>
+        </div>
+        <div class="show-block">
+          <div class="muted-sm" style="margin-bottom:6px;">Баннер / тост на второй экран</div>
+          <div class="search-bar" style="margin-bottom:8px;">
+            <input id="show-banner-input" type="text" class="text-input" placeholder="С Новым Годом! / Горько! / Тост..." maxlength="100" />
+            <button id="show-banner-send" class="btn-gold">Показать</button>
+          </div>
+          <div class="pill-group">
+            <button class="pill quick-banner" data-banner="С Новым Годом! 🎉">С Новым Годом!</button>
+            <button class="pill quick-banner" data-banner="Горько! 🥂">Горько!</button>
+            <button class="pill quick-banner" data-banner="С Днём Рождения! 🎂">С ДР!</button>
+            <button class="pill quick-banner" data-banner="Танцпол открыт! 🔥">Танцпол!</button>
+            <button class="pill" id="show-banner-hide">Скрыть</button>
+          </div>
+        </div>
+        <div class="show-block">
+          <div class="muted-sm" style="margin-bottom:6px;">Новогодний отсчёт</div>
+          <div class="pill-group" id="countdown-pills">
+            <button class="pill active" data-cd="off">Выкл</button>
+            <button class="pill" data-cd="newyear">До 00:00 (НГ)</button>
+            <button class="pill" data-cd="test10">Тест 10 сек</button>
+          </div>
+        </div>
+        <div class="show-block">
+          <div class="toggles-list" style="margin-top:0;padding-top:0;border-top:none;">
+            <label class="toggle-label">
+              <input type="checkbox" id="show-opt-karaoke" checked />
+              <span>Караоке-тексты (LRC) на экране</span>
+            </label>
+            <div id="show-lyrics-status" class="muted-sm show-lyrics-status">Включите трек, чтобы проверить наличие текста</div>
+            <label class="toggle-label">
+              <input type="checkbox" id="show-opt-vocal-remover" />
+              <span>🎤 Минус (убрать голос для караоке)</span>
+            </label>
+            <div class="vocal-row">
+              <input type="range" id="show-vocal-range" min="0" max="100" step="1" value="0" class="slider" />
+              <span id="show-vocal-val" class="val-badge">0%</span>
+            </div>
+            <button id="show-btn-ai-minus" class="btn-ghost-sm btn-block" type="button" style="margin-top:6px;">🤖 ИИ-минус (студийный)</button>
+            <label class="toggle-label">
+              <input type="checkbox" id="show-opt-strobe" />
+              <span>Светомузыка (Auto-Strobe)</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="show-opt-qr" />
+              <span>Показать QR-код заказа песен</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="show-opt-standby" />
+              <span>Заглушка с логотипом заведения</span>
+            </label>
+          </div>
+        </div>
+        <div class="show-block">
+          <div class="muted-sm" style="margin-bottom:6px;">Смена сцены</div>
+          <div class="pill-group" id="show-scene-pills">
+            <button class="pill" data-show-scene="pulsar">Пульсар</button>
+            <button class="pill" data-show-scene="synthwave">Кибер-волны</button>
+            <button class="pill" data-show-scene="cosmos">Космос</button>
+            <button class="pill" data-show-scene="club">Клуб</button>
+            <button class="pill" data-show-scene="kaleidoscope">Калейдоскоп</button>
+            <button class="pill" data-show-scene="club-brand" id="show-scene-club-btn">Бренд зала</button>
+            <button class="pill" data-show-scene="newyear">Новый Год</button>
+          </div>
+        </div>
+      </div>
+      <div id="content-area" class="content-area"></div>
+    </main>
+
+    <!-- Right Panel: Always-Visible Queue / Playlist -->
+    <aside id="queue-panel" class="queue-panel">
+      <div class="queue-panel-header">
+        <div class="queue-dock-title">
+          <span>Очередь</span>
+          <span id="queue-count" class="val-badge">0</span>
+        </div>
+        <button id="close-queue-btn" class="icon-btn" title="Скрыть очередь">✕</button>
+      </div>
+      <div class="queue-panel-decks">
+        <div class="deck-grid compact-decks">
+          <div id="deck-card-A" class="deck-card deck-a active">
+            <div class="deck-top">
+              <span class="deck-name">Deck A</span>
+              <span id="deck-status-A" class="deck-badge">IDLE</span>
+            </div>
+            <div id="deck-title-A" class="deck-track">Свободна</div>
+            <div class="deck-meter"><div id="deck-bar-A" class="deck-meter-fill" style="width: 100%"></div></div>
+          </div>
+          <div id="deck-card-B" class="deck-card deck-b">
+            <div class="deck-top">
+              <span class="deck-name">Deck B</span>
+              <span id="deck-status-B" class="deck-badge">IDLE</span>
+            </div>
+            <div id="deck-title-B" class="deck-track">Свободна</div>
+            <div class="deck-meter"><div id="deck-bar-B" class="deck-meter-fill" style="width: 0%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="queue-list" class="queue-list queue-panel-list"></div>
+      <div id="queue-autoplay-footer" class="queue-autoplay-footer">
+        <span class="muted-sm" style="white-space:nowrap;font-size:11px;">Далее:</span>
+        <select id="select-autoplay-source" class="select-input queue-autoplay-select" title="Откуда брать треки, когда очередь закончится">
+          <option value="similar">Похожие на последний</option>
+          <option value="event">Волна события</option>
+          <option value="likes">Из «Мне нравится»</option>
+          <option value="none">Ничего</option>
+        </select>
+      </div>
+    </aside>
+
+    <!-- Slide-Over Drawer: 3-Tab DJ Studio -->
+    <aside id="studio-panel" class="studio-panel">
+      <div class="studio-header">
+        <div class="studio-tabs" id="studio-tabs">
+          <button class="studio-tab active" data-studio-tab="dj" title="DJ-пульт и эффекты перехода (1)">DJ-пульт</button>
+          <button class="studio-tab" data-studio-tab="banquet" title="Банкетный пульт: микрофон, саундпад, тосты (2)">Банкет</button>
+          <button class="studio-tab" data-studio-tab="cue" title="Предпрослушка в наушниках (3)">Наушники</button>
+        </div>
+        <button id="close-studio-btn" class="icon-btn" title="Закрыть студию (Esc)">✕</button>
+      </div>
+
+      <div class="studio-scroll">
+        <!-- TAB 1: DJ-ПУЛЬТ -->
+        <div class="studio-pane" id="pane-dj">
+          <!-- Transition FX & Curve Canvas -->
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Эффект перехода</span>
+              <span id="curve-status-label" class="muted-sm">Ожидание</span>
+            </div>
+            <div class="curve-box">
+              <canvas id="curve-canvas"></canvas>
+            </div>
+            <div class="pill-group" id="fx-pills">
+              <button class="pill" data-fx="auto-smart" title="Автоматически определяет BPM, стиль и эпоху треков и подбирает лучший переход и длительность">⚡ Авто-микс</button>
+              <button class="pill active" data-fx="clean">Чистый</button>
+              <button class="pill" data-fx="bass-swap">Bass Swap</button>
+              <button class="pill" data-fx="filter-sweep">Filter Sweep</button>
+              <button class="pill" data-fx="echo-out" title="Горячая клавиша: E">Echo Out</button>
+              <button class="pill" data-fx="vinyl-brake" title="Горячая клавиша: B">Vinyl Brake</button>
+            </div>
+            <div id="smart-mix-info" class="smart-mix-info muted-sm hidden"></div>
+
+            <details class="studio-details">
+              <summary>Тонкие настройки и качество</summary>
+              <div class="details-body">
+                <div class="control-row">
+                  <label class="toggle-label">
+                    <input type="checkbox" id="opt-next-cf" checked />
+                    <span>По кнопке «Далее»</span>
+                  </label>
+                  <span id="val-next-cf" class="val-badge">2.2 с</span>
+                </div>
+                <input type="range" id="range-next-cf" min="0.3" max="6" step="0.1" value="2.2" class="slider" />
+
+                <div class="control-row mt-12">
+                  <label class="toggle-label">
+                    <input type="checkbox" id="opt-auto-cf" checked />
+                    <span>Автопереход в конце</span>
+                  </label>
+                  <span id="val-auto-cf" class="val-badge">4.5 с</span>
+                </div>
+                <input type="range" id="range-auto-cf" min="1" max="12" step="0.5" value="4.5" class="slider" />
+
+                <div class="muted-sm" style="margin:12px 0 6px;">Кривая громкости</div>
+                <div class="pill-group" id="curve-pills">
+                  <button class="pill active" data-curve="equal-power">Equal Power</button>
+                  <button class="pill" data-curve="s-curve">S-Curve</button>
+                  <button class="pill" data-curve="linear">Linear</button>
+                  <button class="pill" data-curve="dj-cut">DJ Cut</button>
+                </div>
+                <div class="toggles-list">
+                  <label class="toggle-label">
+                    <input type="checkbox" id="opt-api-fade" checked />
+                    <span>Учитывать fade-метки API (in/out)</span>
+                  </label>
+                  <div class="control-row">
+                    <label class="toggle-label">
+                      <input type="checkbox" id="opt-r128" checked />
+                      <span>Выравнивание громкости (старые/новые)</span>
+                    </label>
+                    <span id="norm-gain-badge" class="val-badge hidden">0 дБ</span>
+                  </div>
+                  <label class="toggle-label">
+                    <input type="checkbox" id="opt-micro-fade" checked />
+                    <span>Плавная пауза и старт</span>
+                  </label>
+                  <label class="toggle-label">
+                    <input type="checkbox" id="opt-auto-intro" />
+                    <span>Авто-поиск старта музыки (пропуск интро)</span>
+                  </label>
+                </div>
+                <div class="quality-row">
+                  <span class="muted-sm">Качество потока</span>
+                  <select id="select-quality" class="select-input">
+                    <option value="lossless">Lossless (FLAC)</option>
+                    <option value="hq">Высокое (MP3 320)</option>
+                    <option value="nq">Среднее (MP3 192)</option>
+                    <option value="lq">Экономное (MP3 128)</option>
+                  </select>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Ритм и уровень (L / R)</span>
+              <span id="dj-bpm-readout" class="val-badge">— BPM</span>
+            </div>
+            <canvas id="dj-vu-canvas" class="dj-vu-canvas"></canvas>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>One-Knob DJ Filter</span>
+              <button id="dj-filter-reset" class="link-btn">Сброс</button>
+            </div>
+            <div class="filter-labels">
+              <span>LPF (тёплый)</span>
+              <span id="dj-filter-val" class="val-badge">OFF</span>
+              <span>HPF (срежет бас)</span>
+            </div>
+            <input type="range" id="dj-filter-range" min="-1" max="1" step="0.01" value="0" class="slider center-slider" />
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>3-полосный EQ (клик — Kill)</span>
+              <button id="dj-eq-reset" class="link-btn">В 0 дБ</button>
+            </div>
+            <div class="eq-row">
+              <button class="eq-kill-btn" data-kill="high" title="Вырезать высокие">HIGH</button>
+              <input type="range" class="slider eq-slider" data-eq="high" min="-18" max="12" step="0.5" value="0" />
+              <span class="eq-val" id="eq-val-high">0</span>
+            </div>
+            <div class="eq-row">
+              <button class="eq-kill-btn" data-kill="mid" title="Вырезать середину">MID</button>
+              <input type="range" class="slider eq-slider" data-eq="mid" min="-18" max="12" step="0.5" value="0" />
+              <span class="eq-val" id="eq-val-mid">0</span>
+            </div>
+            <div class="eq-row">
+              <button class="eq-kill-btn" data-kill="low" title="Вырезать бас">LOW</button>
+              <input type="range" class="slider eq-slider" data-eq="low" min="-18" max="12" step="0.5" value="0" />
+              <span class="eq-val" id="eq-val-low">0</span>
+            </div>
+          </section>
+
+          <section class="studio-section">
+            <div class="control-row">
+              <span class="muted-sm">Скорость / Pitch</span>
+              <span id="dj-rate-val" class="val-badge">1.00×</span>
+            </div>
+            <input type="range" id="dj-rate-range" min="0.75" max="1.25" step="0.01" value="1.0" class="slider" />
+            <label class="toggle-label mt-12">
+              <input type="checkbox" id="dj-preserve-pitch" checked />
+              <span>Сохранять тональность (выкл. = винил)</span>
+            </label>
+
+            <div class="pill-group mt-12">
+              <button class="pill" id="macro-slowed">Slowed + Reverb</button>
+              <button class="pill" id="macro-bass">Bass Boost</button>
+              <button class="pill active" id="macro-limiter">Limiter</button>
+            </div>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Hot Cue, Loop & Roll</span>
+              <span class="muted-sm">C / L / R</span>
+            </div>
+            <div class="cue-loop-bar">
+              <button class="pill" id="btn-hot-cue" title="Запомнить или прыгнуть (C)">Cue</button>
+              <button class="pill" id="btn-clear-cue" title="Сбросить метку Cue">✕</button>
+              <button class="pill loop-btn" data-loop="2">2с</button>
+              <button class="pill loop-btn" data-loop="4" title="Горячая клавиша: L">4с</button>
+              <button class="pill loop-btn" data-loop="8">8с</button>
+              <button class="pill roll-btn" id="btn-beat-roll" title="Зажмите для Beat Roll / Stutter (R)">Roll</button>
+            </div>
+            <div class="cue-trim-bar mt-12">
+              <button class="mini-trim-btn" id="master-set-in" title="Сохранить начало трека (пропустить интро/речь)">In</button>
+              <button class="mini-trim-btn" id="master-set-out" title="Сохранить конец трека (уход в кроссфейд)">Out</button>
+              <button class="mini-trim-btn accent" id="master-auto-start" title="Найти начало музыки автоматически">Авто ✨</button>
+              <button class="mini-trim-btn" id="master-reset-trim" title="Сбросить точки In/Out">✕</button>
+            </div>
+            <div id="master-trim-info" class="trim-info muted-sm"></div>
+          </section>
+        </div>
+
+        <!-- TAB 2: БАНКЕТНЫЙ ПУЛЬТ -->
+        <div class="studio-pane hidden" id="pane-banquet">
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Микрофон ведущего</span>
+              <span class="muted-sm">Клавиша M</span>
+            </div>
+            <button id="btn-talkover" class="btn-block talkover-big-btn" title="Приглушить музыку под микрофон (M)">🎤 Talk-Over (приглушить музыку)</button>
+            <label class="toggle-label mt-12">
+              <input type="checkbox" id="opt-auto-talkover" />
+              <span>Авто-Talk-Over от микрофона (вход ПК)</span>
+            </label>
+            <div id="auto-talkover-row" class="vocal-row hidden">
+              <input type="range" id="auto-talkover-thresh" min="0.02" max="0.22" step="0.01" value="0.06" class="slider" title="Порог чувствительности микрофона" />
+              <span id="mic-activity-badge" class="mic-badge">Тихо</span>
+            </div>
+            <div class="muted-sm" style="margin-top:6px;line-height:1.35;">Плавно уводит громкость музыки и освобождает середину под голос, не затрагивая звуки саундпада.</div>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Караоке-минус и звук зала</span>
+              <span id="banquet-vocal-val" class="val-badge">0%</span>
+            </div>
+            <button id="btn-vocal-remover" class="btn-ghost-sm btn-block" type="button" title="Подавление центрального вокала в реальном времени (бас и верх сохраняются)">
+              🎤 Караоке-минус: ВЫКЛ
+            </button>
+            <div class="vocal-row">
+              <input type="range" id="banquet-vocal-range" min="0" max="100" step="1" value="0" class="slider" />
+            </div>
+            <button id="btn-ai-minus" class="btn-ghost-sm btn-block mt-12" type="button" title="Студийное удаление голоса локальной нейросетью MDX-Net (кэшируется на диск)">
+              🤖 ИИ-минус (студийный)
+            </button>
+            <div id="ai-minus-status" class="muted-sm" style="margin-top:4px;font-size:11px;">Проверяю локальную нейросеть...</div>
+            <label class="toggle-label mt-12">
+              <input type="checkbox" id="opt-night-mode" />
+              <span>🌙 Ночной режим (после 23:00 — мягкий бас и потолок)</span>
+            </label>
+            <button id="btn-stage-standby" class="btn-ghost-sm btn-block mt-12" type="button" title="Плавный фейд в паузу + логотип заведения на 2-м экране">
+              ⏸ Пауза-фейд + Лого на 2-й экран
+            </button>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Сцены вечера (1 клик)</span>
+            </div>
+            <div class="pill-group" id="preset-pills">
+              <button class="pill" data-preset="welcome">Велком</button>
+              <button class="pill" data-preset="feast">Застолье</button>
+              <button class="pill" data-preset="party">Танцпол</button>
+              <button class="pill" data-preset="slow">Медляк</button>
+              <button class="pill" data-preset="finale">Финал</button>
+            </div>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Саундпад (F1–F6)</span>
+              <span id="val-soundpad-vol" class="val-badge">90%</span>
+            </div>
+            <div class="soundpad-grid" id="soundpad-grid"></div>
+            <input id="pad-file-input" type="file" accept="audio/*" class="hidden" />
+            <div class="control-row mt-12">
+              <span class="muted-sm">Громкость эффектов</span>
+            </div>
+            <input type="range" id="soundpad-volume" min="0.1" max="1.5" step="0.05" value="0.9" class="slider" />
+            <div class="muted-sm" style="margin-top:6px;font-size:10.5px;">F1–F6 запуск · ПКМ — свой файл · Двойной ПКМ — сброс</div>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Быстрый тост на 2-й экран</span>
+            </div>
+            <div class="search-bar" style="margin-bottom:8px;">
+              <input id="banquet-banner-input" type="text" class="text-input" placeholder="С Новым Годом! / Горько!..." maxlength="100" />
+              <button id="banquet-banner-send" class="btn-gold" style="padding:8px 10px;">На экран</button>
+            </div>
+            <div class="pill-group">
+              <button class="pill quick-banner" data-banner="С Новым Годом! 🎉">С Новым Годом!</button>
+              <button class="pill quick-banner" data-banner="Горько! 🥂">Горько!</button>
+              <button class="pill quick-banner" data-banner="С Днём Рождения! 🎂">С ДР!</button>
+              <button class="pill quick-banner" data-banner="Танцпол открыт! 🔥">Танцпол!</button>
+              <button class="pill" id="banquet-banner-hide">Скрыть</button>
+            </div>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>📱 Пульт ведущего (телефон)</span>
+            </div>
+            <div class="muted-sm" style="margin-bottom:6px;line-height:1.35;">
+              Большие кнопки саундпада, Talk-Over и тосты с телефона ведущего по Wi-Fi.
+            </div>
+            <div class="host-pin-row">
+              <input id="host-pin-input" type="text" class="text-input" placeholder="PIN (2026)" maxlength="12" />
+              <button id="btn-save-host-pin" class="btn-ghost-sm" type="button">PIN ✓</button>
+            </div>
+            <div class="fallback-actions" style="margin-top:8px;">
+              <a id="host-remote-url" href="/host.html" target="_blank" rel="noopener" class="btn-ghost-sm" style="text-align:center;text-decoration:none;">Открыть пульт</a>
+              <button id="btn-toggle-host-qr" class="btn-ghost-sm" type="button">QR</button>
+            </div>
+            <div id="host-qr-box" class="host-qr-box hidden">
+              <img id="host-qr-img" src="/api/host/qr" alt="QR пульта ведущего" />
+            </div>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Аварийная страховка (офлайн)</span>
+              <span id="fallback-count-badge" class="val-badge">0 тр.</span>
+            </div>
+            <label class="toggle-label">
+              <input type="checkbox" id="opt-offline-fallback" checked />
+              <span>Авто-подхват при обрыве интернета</span>
+            </label>
+            <div class="fallback-actions">
+              <button id="btn-pick-fallback-folder" class="btn-ghost-sm" type="button" title="Подключить папку с музыкой с диска без копирования">📁 Папка на ПК</button>
+              <button id="btn-play-fallback" class="btn-ghost-sm" type="button" title="Запустить весь каталог страховки в очередь" disabled>▶ Играть всё</button>
+            </div>
+            <div id="fallback-folder-bar" class="fallback-folder-bar hidden">
+              <span id="fallback-folder-path" class="fallback-folder-path"></span>
+              <button id="btn-rescan-fallback" class="fallback-del-btn" type="button" title="Пересканировать папку">↻</button>
+              <button id="btn-unlink-fallback-folder" class="fallback-del-btn" type="button" title="Отключить папку (файлы на диске не удаляются)">✕</button>
+            </div>
+            <div style="margin-top:6px;">
+              <button id="btn-upload-fallback" class="link-btn" type="button">+ Загрузить отдельные файлы</button>
+              <input id="fallback-file-input" type="file" accept="audio/*" multiple class="hidden" />
+            </div>
+            <div id="fallback-tracks-list" class="fallback-tracks-list"></div>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Брендинг заведения</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+              <img id="brand-logo-preview" src="/api/branding/logo" alt="Логотип" style="width:44px;height:44px;border-radius:10px;object-fit:contain;background:rgba(0,0,0,0.35);border:1px solid rgba(255,204,88,0.22);padding:3px;" />
+              <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;">
+                <input id="brand-name-input" type="text" class="text-input" placeholder="Название заведения" maxlength="60" />
+                <input id="brand-sub-input" type="text" class="text-input" placeholder="Подзаголовок (напр. Банкетный клуб)" maxlength="80" />
+              </div>
+            </div>
+            <input id="brand-farewell-input" type="text" class="text-input" style="width:100%;margin-bottom:8px;" placeholder="Прощальный баннер (сцена «Финал»)" maxlength="160" />
+            <div class="fallback-actions" style="gap:6px;">
+              <button id="btn-brand-upload-logo" class="btn-ghost-sm" type="button">Логотип...</button>
+              <button id="btn-brand-reset-logo" class="btn-ghost-sm" type="button">Сбросить</button>
+              <button id="btn-brand-save" class="btn-gold" type="button" style="padding:5px 10px;font-size:12px;">Сохранить</button>
+            </div>
+            <input id="brand-logo-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Новое мероприятие</span>
+            </div>
+            <button id="btn-evening-summary" class="btn-ghost-sm btn-block" type="button" style="margin-bottom:6px;">
+              📊 Итоги вечера
+            </button>
+            <button id="btn-new-evening" class="btn-ghost-sm btn-block danger-outline-btn" type="button">
+              🧹 Новый вечер
+            </button>
+            <div class="muted-sm" style="margin-top:6px;line-height:1.35;">
+              Очистит очередь, историю, антиповтор и заявки гостей. Сеты, метки In/Out и офлайн-треки сохранятся.
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: НАУШНИКИ (ПРЕДПРОСЛУШКА) -->
+        <div class="studio-pane hidden" id="pane-cue">
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Выходы звука (Audio Routing)</span>
+            </div>
+            <div class="routing-field">
+              <label class="field-label" for="select-master-sink">Основной выход (колонки):</label>
+              <select id="select-master-sink" class="select-input full-w"></select>
+            </div>
+            <div class="routing-field mt-12">
+              <label class="field-label" for="select-cue-sink">Выход наушников (Cue):</label>
+              <select id="select-cue-sink" class="select-input full-w"></select>
+            </div>
+            <button id="btn-discover-devices" class="btn-ghost-sm btn-block mt-12">
+              Найти все устройства и имена
+            </button>
+            <button id="btn-test-audio" class="btn-gold btn-block mt-12">
+              🔊 Тест звука и сброс вывода
+            </button>
+            <div id="routing-support-note" class="muted-sm" style="margin-top:8px; line-height:1.4;">
+              Выберите разные выходы (например, Динамики и Наушники), чтобы слушать следующий трек параллельно.
+            </div>
+            <label class="toggle-label mt-12">
+              <input type="checkbox" id="opt-duck-master" />
+              <span>Приглушать основной выход при прослушке</span>
+            </label>
+          </section>
+
+          <section class="studio-section">
+            <div class="section-label">
+              <span>Предпрослушка (Deck C)</span>
+              <span id="cue-status-badge" class="deck-badge">IDLE</span>
+            </div>
+            <div class="cue-deck-card">
+              <div class="cue-track-row">
+                <div class="cue-cover-wrap">
+                  <img id="cue-cover" class="cue-cover hidden" alt="" />
+                  <div id="cue-cover-ph" class="cue-cover-ph">🎧</div>
+                </div>
+                <div class="cue-meta">
+                  <div id="cue-title" class="cue-title">Выберите трек</div>
+                  <div id="cue-artist" class="cue-artist">Нажмите 🎧 на любом треке</div>
+                </div>
+              </div>
+
+              <div class="cue-seek-row">
+                <span id="cue-time-cur" class="time-text">0:00</span>
+                <input type="range" id="cue-seek" min="0" max="1000" value="0" class="slider" />
+                <span id="cue-time-dur" class="time-text">0:00</span>
+              </div>
+
+              <div class="cue-trim-bar">
+                <button class="mini-trim-btn" id="cue-set-in" title="Запомнить старт музыки (In)">Старт (In)</button>
+                <button class="mini-trim-btn" id="cue-set-out" title="Запомнить конец (Out)">Конец (Out)</button>
+                <button class="mini-trim-btn accent" id="cue-auto-start" title="Автоматически найти начало музыки">Авто-старт ✨</button>
+                <button class="mini-trim-btn" id="cue-reset-trim" title="Сбросить точки In/Out">✕</button>
+              </div>
+              <div id="cue-trim-info" class="trim-info muted-sm"></div>
+
+              <div class="cue-controls-row">
+                <button id="cue-play-btn" class="btn-gold cue-play-btn" title="Воспроизвести / Пауза в наушниках (H)">▶</button>
+                <button id="cue-stop-btn" class="btn-ghost-sm" title="Стоп">Стоп</button>
+                <div class="cue-vol-wrap">
+                  <span class="muted-sm">🔊</span>
+                  <input type="range" id="cue-volume" min="0" max="1" step="0.01" value="0.85" class="slider" />
+                </div>
+              </div>
+
+              <div class="cue-send-row mt-12">
+                <button id="cue-queue-next-btn" class="btn-ghost-sm" title="ЛКМ — следующей в очередь · ПКМ — в конец очереди">⏭ В очередь</button>
+                <button id="cue-send-live-btn" class="btn-primary">В эфир с кроссфейдом →</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Player Bar -->
+    <footer class="player-bar">
+      <!-- Visualizer Strip -->
+      <div class="viz-strip">
+        <canvas id="spectrum-canvas"></canvas>
+        <button id="viz-mode-cycle" class="viz-cycle-btn" title="Визуализатор: Спектр (нажмите для смены)">▆</button>
+      </div>
+
+      <div class="player-controls-row">
+        <!-- Current Track Info -->
+        <div class="now-playing">
+          <div id="np-cover-wrap" class="np-cover-wrap">
+            <img id="np-cover" class="np-cover hidden" alt="" />
+            <div id="np-cover-placeholder" class="np-cover-ph">♪</div>
+          </div>
+          <div class="np-meta">
+            <div class="np-title-line">
+              <span id="np-title" class="np-title">Выберите трек</span>
+              <span id="np-quality" class="quality-badge hidden">FLAC</span>
+              <span id="np-bpm" class="bpm-badge hidden">120 BPM</span>
+            </div>
+            <div class="np-sub-line">
+              <span id="np-artist" class="np-artist">YaCrossfade Player</span>
+              <button id="np-cue-pill" class="cue-live-pill hidden" title="Открыть вкладку Наушники">🎧 Наушники</button>
+            </div>
+          </div>
+          <button id="np-wave-btn" class="icon-btn" title="Запустить волну похожих треков по этой песне">🌊</button>
+          <button id="np-playlist-btn" class="icon-btn" title="Добавить трек в плейлист или сет" style="font-size:13px;font-weight:700;">☰+</button>
+          <button id="np-like-btn" class="icon-btn like-btn" title="Нравится">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-9.2-8.4C1.2 8.6 3.1 5 6.8 5c2.1 0 3.7 1.1 5.2 2.8C13.5 6.1 15.1 5 17.2 5c3.7 0 5.6 3.6 4 6.6C19 15.6 12 20 12 20Z"/></svg>
+          </button>
+        </div>
+
+        <!-- Transport & Seek -->
+        <div class="transport-col">
+          <div class="transport-buttons">
+            <button id="btn-shuffle" class="icon-btn" title="Перемешать">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            </button>
+            <button id="btn-prev" class="icon-btn" title="Предыдущий (Shift+←)">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+            </button>
+            <button id="btn-play" class="play-btn" title="Воспроизвести / Пауза (Space)">
+              <svg id="icon-play" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
+              <svg id="icon-pause" class="hidden" viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="1"/><rect x="13.5" y="4" width="4.5" height="16" rx="1"/></svg>
+            </button>
+            <button id="btn-next" class="next-btn" title="Далее с плавным переходом (N / E = Echo / B = Brake)">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+              <span class="next-label">Далее</span>
+            </button>
+            <button id="btn-repeat" class="icon-btn" title="Повтор">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="m17 2 4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+          </div>
+          <div class="seek-row">
+            <span id="time-current" class="time-text">0:00</span>
+            <div class="seek-track-wrap" id="seek-wrap">
+              <div class="seek-bg">
+                <div id="seek-fill" class="seek-fill"></div>
+                <div id="fade-marker-in" class="fade-marker fade-in hidden" title="fade.inStart"></div>
+                <div id="fade-marker-out" class="fade-marker fade-out hidden" title="fade.outStart"></div>
+                <div id="custom-in-marker" class="fade-marker custom-in hidden" title="Старт (In)"></div>
+                <div id="custom-out-marker" class="fade-marker custom-out hidden" title="Конец (Out)"></div>
+                <div id="cue-marker" class="fade-marker cue-mark hidden" title="Hot Cue"></div>
+              </div>
+              <input type="range" id="seek-range" min="0" max="1000" value="0" class="seek-input" />
+            </div>
+            <span id="time-duration" class="time-text">0:00</span>
+          </div>
+        </div>
+
+        <!-- Volume & Mini Stereo VU -->
+        <div class="volume-col">
+          <canvas id="mini-vu-canvas" class="mini-vu-canvas" title="Стерео уровень L/R"></canvas>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" class="muted-icon"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          <input type="range" id="volume-range" min="0" max="1" step="0.01" value="0.8" class="slider volume-slider" />
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Подключение к Яндекс Музыке</h2>
+        <button id="auth-modal-close" class="icon-btn" title="Закрыть">✕</button>
+      </div>
+      <p class="modal-desc">
+        Токен сохраняется только локально на вашем компьютере в папке <code>data/config.json</code>.
+      </p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="token">Вход по токену</button>
+        <button class="auth-tab" data-auth-tab="device">Вход по коду</button>
+      </div>
+
+      <div id="auth-pane-token" class="auth-pane">
+        <div class="auth-steps">
+          <a href="https://oauth.yandex.ru/authorize?response_type=token&client_id=23cabbbdc6cd418abb4b39c32c41195d" target="_blank" rel="noopener" class="btn-primary btn-block">
+            1. Открыть авторизацию Яндекса
+          </a>
+          <div class="helper-line">
+            Или воспользуйтесь помощником: <a href="https://ym-token.marshal.dev" target="_blank" rel="noopener">ym-token.marshal.dev</a>
+          </div>
+        </div>
+        <label class="field-label" for="token-input">2. Вставьте токен или полный URL после редиректа:</label>
+        <input id="token-input" type="password" class="text-input" placeholder="y0_... или https://music.yandex.ru/#access_token=..." />
+        <button id="token-submit-btn" class="btn-gold btn-block mt-12">Подключить аккаунт</button>
+      </div>
+
+      <div id="auth-pane-device" class="auth-pane hidden">
+        <p class="modal-desc">Получите короткий код и подтвердите вход на сайте Яндекса.</p>
+        <button id="device-start-btn" class="btn-primary btn-block">Получить код для входа</button>
+        <div id="device-code-box" class="device-box hidden">
+          <div class="muted-sm">Перейдите по ссылке и введите код:</div>
+          <a id="device-url" href="https://oauth.yandex.ru/device" target="_blank" rel="noopener" class="device-link">https://oauth.yandex.ru/device</a>
+          <div id="device-user-code" class="device-code">---- ----</div>
+          <div id="device-status" class="muted-sm">Ожидание подтверждения...</div>
+        </div>
+      </div>
+
+      <div id="auth-error" class="auth-error hidden"></div>
+    </div>
+  </div>
+
+  <!-- Add to Playlist / Set Picker Modal -->
+  <div id="playlist-picker" class="modal-backdrop hidden">
+    <div class="modal-card picker-card">
+      <div class="modal-head">
+        <h2>Добавить в плейлист</h2>
+        <button id="playlist-picker-close" class="icon-btn" title="Закрыть">✕</button>
+      </div>
+      <div id="playlist-picker-track" class="muted-sm" style="margin-bottom:12px;font-weight:600;color:var(--gold);"></div>
+
+      <div class="picker-section">
+        <div class="muted-sm" style="margin-bottom:6px;font-weight:600;">Мои DJ-сеты (локальные)</div>
+        <div id="picker-sets-list" class="picker-list"></div>
+      </div>
+
+      <div class="picker-section" id="picker-yandex-section">
+        <div class="muted-sm" style="margin-bottom:6px;font-weight:600;">Плейлисты Яндекс Музыки</div>
+        <div id="picker-yandex-list" class="picker-list"></div>
+        <div class="search-bar" style="margin-top:10px;margin-bottom:0;">
+          <input id="picker-new-pl-input" type="text" class="text-input" placeholder="Новый плейлист Яндекса..." maxlength="80" />
+          <button id="picker-new-pl-btn" class="btn-gold">Создать</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evening Summary Modal ("Итоги вечера") -->
+  <div id="summary-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📊 Итоги вечера</h2>
+        <button id="summary-modal-close" class="icon-btn" title="Закрыть">✕</button>
+      </div>
+      <div id="summary-stats" class="summary-stats-grid"></div>
+      <div id="summary-tracks-list" class="summary-list"></div>
+      <div class="search-bar" style="margin-top:12px;margin-bottom:10px;">
+        <input id="summary-pl-name" type="text" class="text-input" placeholder="Хиты вечера..." maxlength="80" />
+        <button id="btn-summary-save-pl" class="btn-gold" type="button">💾 В плейлист Яндекса</button>
+      </div>
+      <button id="btn-summary-new-evening" class="btn-ghost-sm btn-block danger-outline-btn" type="button">
+        🧹 Начать новый вечер
+      </button>
+    </div>
+  </div>
+
+  <!-- Lock Mode Overlay (Anti-Accidental Clicks) -->
+  <div id="lock-overlay" class="lock-overlay hidden">
+    <div class="lock-card">
+      <div class="lock-icon">🔒</div>
+      <h2>Плеер заблокирован</h2>
+      <div class="muted-sm" style="margin-bottom:10px;">Защита от случайных нажатий. Автопереход и Авто-диджей продолжают работать.</div>
+      <div id="lock-track-info" class="lock-track-info"></div>
+      <button id="btn-unlock-hold" class="unlock-hold-btn" type="button">
+        <span id="unlock-progress" class="unlock-progress"></span>
+        <span class="unlock-label">Удерживайте 1.5 сек для разблокировки</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
